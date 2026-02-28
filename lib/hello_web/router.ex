@@ -21,13 +21,19 @@ defmodule HelloWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    get "/dashboard", PageController, :dashboard
   end
 
   scope "/api", HelloWeb do
     pipe_through :api
 
     post "/texts", TextController, :create
+    get "/texts/pending/:language", TextController, :list_pending
+    get "/texts/:language", TextController, :list_all
+    
     post "/voices", VoiceController, :create
+    get "/voices/text/:text_id", VoiceController, :list_by_text
+    
     post "/votes", VoteController, :create
   end
 

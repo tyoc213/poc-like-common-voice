@@ -1,0 +1,80 @@
+<div class="max-w-4xl mx-auto mt-8 p-6 bg-white rounded-lg shadow">
+  <h1 class="text-2xl font-bold mb-6">Dashboard</h1>
+
+  <div class="mb-8">
+    <h2 class="text-xl font-semibold mb-4">Add New Text</h2>
+    <form phx-submit="create-text" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Text Content</label>
+        <textarea name="text" rows="4" class="w-full p-2 border rounded text-gray-800" required></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Language</label>
+        <input type="text" name="language" class="w-full p-2 border rounded text-gray-800" placeholder="e.g., English, Spanish, French" required>
+      </div>
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit Text</button>
+    </form>
+  </div>
+
+  <div class="mb-8">
+    <h2 class="text-xl font-semibold mb-4">Add Voice Recording</h2>
+    <form phx-submit="create-voice" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Text ID</label>
+        <input type="number" name="text_id" class="w-full p-2 border rounded text-gray-800" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Voice URL (MP3 file)</label>
+        <input type="url" name="voice_url" class="w-full p-2 border rounded text-gray-800" required>
+      </div>
+      <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Upload Recording</button>
+    </form>
+  </div>
+
+  <div class="mb-8">
+    <h2 class="text-xl font-semibold mb-4">Browse Texts by Language</h2>
+    <form phx-submit="browse-texts" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Language</label>
+        <input type="text" name="language" class="w-full p-2 border rounded text-gray-800" placeholder="e.g., English, Spanish" required>
+      </div>
+      <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Browse Texts</button>
+    </form>
+  </div>
+
+  <div class="mb-8">
+    <h2 class="text-xl font-semibold mb-4">Pending Texts for Review</h2>
+    <form phx-submit="browse-pending" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Language</label>
+        <input type="text" name="language" class="w-full p-2 border rounded text-gray-800" placeholder="e.g., English, Spanish" required>
+      </div>
+      <button type="submit" class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700">View Pending Texts</button>
+    </form>
+  </div>
+
+  <div class="mb-8">
+    <h2 class="text-xl font-semibold mb-4">Vote on Content</h2>
+    <form phx-submit="create-vote" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Target Type</label>
+        <select name="target_type" class="w-full p-2 border rounded text-gray-800" required>
+          <option value="text">Text</option>
+          <option value="voice">Voice Recording</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Target ID</label>
+        <input type="number" name="target_id" class="w-full p-2 border rounded text-gray-800" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Vote Type</label>
+        <select name="vote_type" class="w-full p-2 border rounded text-gray-800" required>
+          <option value="up">Up Vote</option>
+          <option value="down">Down Vote</option>
+        </select>
+      </div>
+      <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Cast Vote</button>
+    </form>
+  </div>
+</div>
