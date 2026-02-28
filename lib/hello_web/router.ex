@@ -23,6 +23,9 @@ defmodule HelloWeb.Router do
     get "/", PageController, :home
     get "/dashboard", PageController, :dashboard
     post "/change-language", PageController, :change_language
+    post "/create-text", PageController, :create_text
+    post "/create-voice", PageController, :create_voice
+    post "/create-vote", PageController, :create_vote
   end
 
   scope "/api", HelloWeb do

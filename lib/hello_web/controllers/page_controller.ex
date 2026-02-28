@@ -39,4 +39,68 @@ defmodule HelloWeb.PageController do
         |> redirect(to: "/dashboard")
     end
   end
+
+  def create_text(conn, %{"text" => text}) do
+    user = conn.assigns[:current_user]
+    
+    attrs = %{
+      text: text,
+      language: nil,  # Will use user's preferred language
+      user_id: user.id
+    }
+    
+    case AppBusinessContext.create_text(attrs) do
+      {:ok, _text} ->
+        conn
+        |> put_flash(:info, "Text submitted successfully!")
+        |> redirect(to: "/dashboard")
+      {:error, _reason} ->
+        conn
+        |> put_flash(:error, "Failed to submit text")
+        |> redirect(to: "/dashboard")
+    end
+  end
+
+  def create_voice(conn, %{"text_id" => text_id, "voice_url" => voice_url}) do
+    user = conn.assigns[:current_user]
+    
+    attrs = %{
+      voice_url: voice_url,
+      text_id: String.to_integer(text_id),
+      user_id: user.id
+    }
+    
+    case AppBusinessContext.create_voice(attrs) do
+      {:ok, _voice} ->
+        conn
+        |> put_flash(:info, "Voice recording uploaded successfully!")
+        |> redirect(to: "/dashboard")
+      {:error, _reason} ->
+        conn
+        |> put_flash(:error, "Failed to upload voice recording")
+        |> redirect(to: "/dashboard")
+    end
+  end
+
+  def create_vote(conn, %{"target_id" => target_id, "target_type" => target_type, "vote_type" => vote_type}) do
+    user = conn.assigns[:current_user]
+    
+    attrs = %{
+      target_id: String.to_integer(target_id),
+      target_type: target_type,
+      vote_type: vote_type,
+      user_id: user.id
+    }
+    
+    case AppBusinessContext.create_vote(attrs) do
+      {:ok, _vote} ->
+        conn
+        |> put_flash(:info, "Vote cast successfully!")
+        |> redirect(to: "/dashboard")
+      {:error, _reason} ->
+        conn
+        |> put_flash(:error, "Failed to cast vote")
+        |> redirect(to: "/dashboard")
+    end
+  end
 end

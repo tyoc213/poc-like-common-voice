@@ -14,7 +14,7 @@ defmodule Hello.UserLanguage do
 
   def changeset(user_language, params) do
     user_language
-    |> cast(params, [:language, :is_preferred, :changed_at])
+    |> cast(params, [:language, :is_preferred, :changed_at, :user_id])
     |> validate_required([:language, :user_id, :changed_at])
   end
 end
