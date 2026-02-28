@@ -16,10 +16,25 @@ defmodule AppBusinessContext do
 
   @doc """
   Creates a new text.
+  
+  If user_id is provided, the text will be created in the user's preferred language
+  if no language is specified.
   """
   def create_text(attrs) do
+    # If no language specified and user_id exists, use user's preferred language
+    attrs_with_language = 
+      case {attrs[:language], attrs[:user_id]} do
+        {nil, user_id} when is_integer(user_id) ->
+          if preferred_lang = Hello.Accounts.get_user_preferred_language(Repo.get!(Hello.Accounts.User, user_id)) do
+            Map.put(attrs, :language, preferred_lang)
+          else
+            attrs
+          end
+        {_lang, _user} -> attrs
+      end
+    
     %Hello.Text{}
-    |> Hello.Text.changeset(attrs)
+    |> Hello.Text.changeset(attrs_with_language)
     |> Repo.insert()
   end
 
@@ -48,6 +63,8 @@ defmodule AppBusinessContext do
 
   @doc """
   Creates a new voice recording.
+  
+  The voice is linked to a text, which already has a language.
   """
   def create_voice(attrs) do
     %Hello.Voice{}

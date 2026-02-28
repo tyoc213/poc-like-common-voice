@@ -22,6 +22,7 @@ defmodule HelloWeb.Router do
 
     get "/", PageController, :home
     get "/dashboard", PageController, :dashboard
+    post "/change-language", PageController, :change_language
   end
 
   scope "/api", HelloWeb do

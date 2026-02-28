@@ -7,6 +7,7 @@ defmodule Hello.Accounts do
   alias Hello.Repo
 
   alias Hello.Accounts.{User, UserToken, UserNotifier}
+  alias Hello.UserLanguage
 
   ## Database getters
 
@@ -78,6 +79,55 @@ defmodule Hello.Accounts do
     %User{}
     |> User.email_changeset(attrs)
     |> Repo.insert()
+  end
+
+  @doc """
+  Sets the user's preferred language.
+  
+  This creates a new record in the user_languages table and updates
+  the user's preferred_language field for quick lookup.
+  """
+  def set_user_preferred_language(user, language) when is_binary(language) do
+    Repo.transact(fn ->
+      # Unset previous preferred language
+      query = from(ul in UserLanguage, where: ul.user_id == ^user.id and ul.is_preferred == true)
+      Repo.update_all(query, set: [is_preferred: false])
+      
+      # Create new language preference
+      attrs = %{
+        user_id: user.id,
+        language: language,
+        is_preferred: true,
+        changed_at: DateTime.utc_now()
+      }
+      
+      case Repo.insert(UserLanguage.changeset(%UserLanguage{}, attrs)) do
+        {:ok, _user_language} ->
+          # Update user's preferred_language field
+          user_changeset = Ecto.Changeset.change(user, %{preferred_language: language})
+          case Repo.update(user_changeset) do
+            {:ok, updated_user} -> {:ok, updated_user}
+            {:error, _changeset} -> {:error, :failed_to_update_user}
+          end
+        {:error, changeset} ->
+          {:error, changeset}
+      end
+    end)
+  end
+
+  @doc """
+  Gets the user's preferred language.
+  
+  Returns the most recent preferred language or nil if not set.
+  """
+  def get_user_preferred_language(user) when is_map(user) do
+    user.preferred_language ||
+      (from(ul in UserLanguage, where: ul.user_id == ^user.id and ul.is_preferred == true, order_by: [desc: ul.changed_at], limit: 1)
+       |> Repo.one()
+       |> case do
+         nil -> nil
+         user_language -> user_language.language
+       end)
   end
 
   ## Settings
