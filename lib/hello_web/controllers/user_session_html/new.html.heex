@@ -27,7 +27,7 @@
       </div>
     </div>
 
-    <.form :let={f} for={@form} as={:user} id="login_form_magic" action={~p"/users/log-in"}>
+    <.form :let={f} for={@form} as={:user} id="login_form_magic" action={~p"/users/login"}>
       <.input
         readonly={!!@current_scope}
         field={f[:email]}
@@ -45,7 +45,7 @@
 
     <div class="divider">or</div>
 
-    <.form :let={f} for={@form} as={:user} id="login_form_password" action={~p"/users/log-in"}>
+    <.form :let={f} for={@form} as={:user} id="login_form_password" action={~p"/users/login"}>
       <.input
         readonly={!!@current_scope}
         field={f[:email]}

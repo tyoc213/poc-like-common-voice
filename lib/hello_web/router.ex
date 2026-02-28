@@ -73,9 +73,9 @@ defmodule HelloWeb.Router do
   scope "/", HelloWeb do
     pipe_through [:browser]
 
-    get "/users/log-in", UserSessionController, :new
-    get "/users/log-in/:token", UserSessionController, :confirm
-    post "/users/log-in", UserSessionController, :create
+    get "/users/login", UserSessionController, :new
+    get "/users/login/:token", UserSessionController, :confirm
+    post "/users/login", UserSessionController, :create
     delete "/users/log-out", UserSessionController, :delete
   end
 end

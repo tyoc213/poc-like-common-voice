@@ -15,7 +15,7 @@ defmodule HelloWeb.UserRegistrationController do
         {:ok, _} =
           Accounts.deliver_login_instructions(
             user,
-            &url(~p"/users/log-in/#{&1}")
+            &url(~p"/users/login/#{&1}")
           )
 
         conn
@@ -23,7 +23,7 @@ defmodule HelloWeb.UserRegistrationController do
           :info,
           "An email was sent to #{user.email}, please access it to confirm your account."
         )
-        |> redirect(to: ~p"/users/log-in")
+        |> redirect(to: ~p"/users/login")
 
       {:error, %Ecto.Changeset{} = changeset} ->
         render(conn, :new, changeset: changeset)
