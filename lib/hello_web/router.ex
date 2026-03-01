@@ -24,7 +24,8 @@ defmodule HelloWeb.Router do
     get "/dashboard", PageController, :dashboard
     post "/change-language", PageController, :change_language
     post "/create-text", PageController, :create_text
-    post "/create-voice", PageController, :create_voice
+    post "/create-voice", VoiceController, :create
+    get "/get-text-for-recording", VoiceController, :get_text_for_recording
     post "/create-vote", PageController, :create_vote
   end
 

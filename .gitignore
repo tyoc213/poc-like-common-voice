@@ -40,3 +40,4 @@ npm-debug.log
 *.db-*
 
 /mise.local.toml
+/lib/hello/priv/uploads

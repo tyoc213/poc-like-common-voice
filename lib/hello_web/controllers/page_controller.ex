@@ -1,5 +1,6 @@
 defmodule HelloWeb.PageController do
   use HelloWeb, :controller
+  import Ecto.Query, warn: false
 
   alias Hello.Accounts
 
@@ -23,9 +24,30 @@ defmodule HelloWeb.PageController do
     # Get all available languages for the dropdown
     languages = Accounts.list_languages()
     
+    # Get a text for voice recording (if user is logged in)
+    text_for_recording = if user do
+      preferred_language = Accounts.get_user_preferred_language(user)
+      
+      if preferred_language do
+        from(t in Hello.Text, 
+          left_join: v in Hello.Voice, on: v.text_id == t.id,
+          where: t.language == ^preferred_language and t.user_id == ^user.id,
+          where: is_nil(v.id),
+          order_by: fragment("RANDOM()"),
+          limit: 1
+        )
+        |> Hello.Repo.one()
+      else
+        nil
+      end
+    else
+      nil
+    end
+    
     conn
     |> assign(:preferred_language, preferred_language)
     |> assign(:languages, languages)
+    |> assign(:text_for_recording, text_for_recording)
     |> render(:dashboard)
   end
 

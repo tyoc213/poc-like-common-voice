@@ -22,7 +22,21 @@ config :hello, :scopes,
 
 config :hello,
   ecto_repos: [Hello.Repo],
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  # Storage backend configuration (local for development, S3 for production)
+  storage_backend: :local,
+  # Local storage configuration
+  local_storage: [
+    uploads_dir: "priv/uploads"
+  ],
+  # S3 storage configuration (commented out by default)
+  s3: [
+    bucket: "your-bucket-name",
+    access_key_id: "YOUR_ACCESS_KEY",
+    secret_access_key: "YOUR_SECRET_KEY",
+    region: "us-east-1",
+    base_url: "https://your-bucket.s3.amazonaws.com/"
+  ]
 
 # Configure the endpoint
 config :hello, HelloWeb.Endpoint,

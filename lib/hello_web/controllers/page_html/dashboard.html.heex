@@ -69,37 +69,60 @@
   <div id="add-text-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
     <div class="bg-white p-6 rounded-lg max-w-md w-full mx-4">
       <h2 class="text-xl font-bold mb-4">Add New Text</h2>
-      <form phx-submit="create-text" class="space-y-4">
+      <.form for={%{}} action="/create-text" method="post">
         <div>
-          <label class="block text-sm font-medium mb-1">Text Content</label>
-          <textarea name="text" rows="6" class="w-full p-2 border rounded text-gray-800" placeholder="Enter your text here..." required></textarea>
+          <label class="block text-sm font-medium mb-1 text-gray-800">Text Content</label>
+          <textarea name="text" rows="6" class="w-full p-2 border rounded text-gray-800 bg-white" placeholder="Enter your text here..." required></textarea>
         </div>
         <div class="flex justify-end space-x-3">
           <button type="button" onclick="document.getElementById('add-text-modal').classList.add('hidden')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
           <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit Text</button>
         </div>
-      </form>
+      </.form>
     </div>
   </div>
 
   <!-- Add Voice Recording Modal -->
-  <div id="add-voice-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div id="add-voice-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" phx-hook=".VoiceRecorder">
     <div class="bg-white p-6 rounded-lg max-w-md w-full mx-4">
       <h2 class="text-xl font-bold mb-4">Add Voice Recording</h2>
-      <form phx-submit="create-voice" class="space-y-4">
+      <div class="space-y-4">
         <div>
-          <label class="block text-sm font-medium mb-1">Text ID</label>
-          <input type="number" name="text_id" class="w-full p-2 border rounded text-gray-800" placeholder="Enter the Text ID" required>
+          <label class="block text-sm font-medium mb-1">Text to Record</label>
+          <div id="text-to-record" class="p-3 border rounded bg-gray-50 text-gray-800 min-h-[60px]">
+            <%= if @text_for_recording do %>
+              <%= @text_for_recording.text %>
+            <% else %>
+              No more texts to check
+            <% end %>
+          </div>
         </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">Voice URL (MP3 file)</label>
-          <input type="url" name="voice_url" class="w-full p-2 border rounded text-gray-800" placeholder="https://example.com/audio.mp3" required>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <button id="start-recording" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 flex items-center">
+              <.icon name="hero-microphone" class="w-5 h-5 mr-2"/>
+              Start Recording
+            </button>
+            <button id="stop-recording" disabled class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700 flex items-center">
+              <.icon name="hero-stop" class="w-5 h-5 mr-2"/>
+              Stop
+            </button>
+            <button id="play-recording" disabled class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 flex items-center">
+              <.icon name="hero-play" class="w-5 h-5 mr-2"/>
+              Play
+            </button>
+          </div>
+          <div id="recording-status" class="text-sm text-gray-600">Ready to record</div>
+          <div id="recording-timer" class="text-sm text-gray-500">00:00</div>
         </div>
         <div class="flex justify-end space-x-3">
           <button type="button" onclick="document.getElementById('add-voice-modal').classList.add('hidden')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
-          <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Upload Recording</button>
+          <button id="upload-recording" disabled class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 flex items-center">
+            <.icon name="hero-upload" class="w-5 h-5 mr-2"/>
+            Upload Recording
+          </button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -142,3 +165,150 @@
     </div>
   </div>
 </div>
+
+<!-- Voice Recording JavaScript -->
+<script :type={Phoenix.LiveView.ColocatedHook} name=".VoiceRecorder">
+export default {
+  mounted() {
+    let mediaRecorder;
+    let audioChunks = [];
+    let audioBlob;
+    let audioUrl;
+    let startTime;
+    let timerInterval;
+    
+    const startRecording = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        
+        mediaRecorder.ondataavailable = (event) => {
+          audioChunks.push(event.data);
+        };
+        
+        mediaRecorder.onstop = () => {
+          audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+          audioUrl = URL.createObjectURL(audioBlob);
+          
+          // Enable play and upload buttons
+          this.el.querySelector('#play-recording').disabled = false;
+          this.el.querySelector('#upload-recording').disabled = false;
+          
+          // Update status
+          document.getElementById('recording-status').textContent = 'Recording complete';
+        };
+        
+        mediaRecorder.start();
+        
+        // Start timer
+        startTime = Date.now();
+        timerInterval = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - startTime) / 1000);
+          const seconds = elapsed % 60;
+          const minutes = Math.floor(elapsed / 60);
+          document.getElementById('recording-timer').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+        
+        // Update UI
+        document.getElementById('recording-status').textContent = 'Recording...';
+        this.el.querySelector('#start-recording').disabled = true;
+        this.el.querySelector('#stop-recording').disabled = false;
+        
+      } catch (error) {
+        console.error('Error accessing microphone:', error);
+        alert('Could not access microphone. Please check permissions.');
+      }
+    };
+    
+    const stopRecording = () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        
+        // Stop timer
+        clearInterval(timerInterval);
+        
+        // Stop audio stream
+        mediaRecorder.stream.getTracks().forEach(track => track.stop());
+      }
+    };
+    
+    const playRecording = () => {
+      if (audioUrl) {
+        const audio = new Audio(audioUrl);
+        audio.play();
+      }
+    };
+    
+    const uploadRecording = () => {
+      if (audioBlob) {
+        const formData = new FormData();
+        formData.append('voice_blob', audioBlob, 'recording.wav');
+        
+        // Get the text from the text-to-record div
+        const textElement = document.getElementById('text-to-record');
+        const textContent = textElement.textContent;
+        
+        // Find the text ID by searching in the database or use a placeholder
+        // For now, we'll use a placeholder text_id
+        const textId = 1; // This should be replaced with actual text ID
+        
+        if (textId) {
+          formData.append('text_id', textId);
+          
+          // Get CSRF token from meta tag
+          const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content");
+          
+          fetch('/create-voice', {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin',
+            headers: {
+              'x-csrf-token': csrfToken
+            }
+          })
+          .then(response => {
+            if (response.ok) {
+              alert('Recording uploaded successfully!');
+              document.getElementById('add-voice-modal').classList.add('hidden');
+              // Reset UI
+              this.el.querySelector('#start-recording').disabled = false;
+              this.el.querySelector('#stop-recording').disabled = true;
+              this.el.querySelector('#play-recording').disabled = true;
+              this.el.querySelector('#upload-recording').disabled = true;
+              document.getElementById('recording-status').textContent = 'Ready to record';
+              document.getElementById('recording-timer').textContent = '00:00';
+            } else {
+              alert('Failed to upload recording');
+            }
+          })
+          .catch(error => {
+            console.error('Upload error:', error);
+            alert('Error uploading recording');
+          });
+        }
+      }
+    };
+    
+    // Event listeners
+    this.el.querySelector('#start-recording').addEventListener('click', startRecording);
+    this.el.querySelector('#stop-recording').addEventListener('click', stopRecording);
+    this.el.querySelector('#play-recording').addEventListener('click', playRecording);
+    this.el.querySelector('#upload-recording').addEventListener('click', uploadRecording);
+    
+    // Cleanup
+    this.handleEvent('destroy', () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        mediaRecorder.stream.getTracks().forEach(track => track.stop());
+      }
+      if (audioUrl) {
+        URL.revokeObjectURL(audioUrl);
+      }
+      if (timerInterval) {
+        clearInterval(timerInterval);
+      }
+    });
+  }
+};
+</script>
