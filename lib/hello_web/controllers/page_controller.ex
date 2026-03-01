@@ -13,20 +13,24 @@ defmodule HelloWeb.PageController do
 
   def dashboard(conn, _params) do
     # Get user's preferred language for the view
-    user = conn.assigns[:current_user]
+    user = conn.assigns[:current_scope].user
     preferred_language = if user do
       Accounts.get_user_preferred_language(user)
     else
       nil
     end
     
+    # Get all available languages for the dropdown
+    languages = Accounts.list_languages()
+    
     conn
     |> assign(:preferred_language, preferred_language)
+    |> assign(:languages, languages)
     |> render(:dashboard)
   end
 
   def change_language(conn, %{"language" => language}) do
-    user = conn.assigns[:current_user]
+    user = conn.assigns[:current_scope].user
     
     case Accounts.set_user_preferred_language(user, language) do
       {:ok, _user} ->
@@ -41,7 +45,7 @@ defmodule HelloWeb.PageController do
   end
 
   def create_text(conn, %{"text" => text}) do
-    user = conn.assigns[:current_user]
+    user = conn.assigns[:current_scope].user
     
     attrs = %{
       text: text,

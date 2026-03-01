@@ -3,7 +3,7 @@
     <h1 class="text-2xl font-bold">Dashboard</h1>
     <div class="bg-gray-100 px-4 py-2 rounded-lg">
       <span class="font-medium">Current Language: </span>
-      <span id="current-language" class="font-semibold text-blue-600">English</span>
+      <span id="current-language" class="font-semibold text-blue-600"><%= @preferred_language || "English" %></span>
       <button onclick="document.getElementById('language-modal').classList.remove('hidden')" class="ml-4 bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm">Change Language</button>
     </div>
   </div>
@@ -52,9 +52,9 @@
           <label class="block text-sm font-medium mb-1">Select your preferred language:</label>
           <select name="language" class="w-full p-2 border rounded text-gray-800" required>
             <option value="">-- Select Language --</option>
-            <option value="English">English</option>
-            <option value="Spanish">Spanish</option>
-            <option value="French">French</option>
+            <%= for lang <- @languages do %>
+              <option value={lang.name}><%= lang.name %></option>
+            <% end %>
           </select>
         </div>
         <div class="flex justify-end space-x-3">

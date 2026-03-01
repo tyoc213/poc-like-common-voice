@@ -5,6 +5,7 @@ defmodule Hello.Accounts do
 
   import Ecto.Query, warn: false
   alias Hello.Repo
+  alias Hello.Language
 
   alias Hello.Accounts.{User, UserToken, UserNotifier}
   alias Hello.UserLanguage
@@ -344,4 +345,57 @@ defmodule Hello.Accounts do
       end
     end)
   end
+
+  ## Language Management
+
+  @doc """
+  Returns all active languages.
+  """
+  def list_languages do
+    from(l in Language, where: l.is_active == true, order_by: [asc: l.name])
+    |> Repo.all()
+  end
+
+  @doc """
+  Creates a new language.
+  
+  ## Parameters
+    * `attrs` - Map containing `:name`, `:code`, and optionally `:is_active`
+  """
+  def create_language(attrs) do
+    %Language{}
+    |> Language.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a language.
+  
+  ## Parameters
+    * `language` - The language struct to update
+    * `attrs` - Map containing updated attributes
+  """
+  def update_language(%Language{} = language, attrs) do
+    language
+    |> Language.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Gets a single language by code.
+  
+  ## Parameters
+    * `code` - The language code (e.g., "en", "es", "fr")
+  """
+  def get_language_by_code(code) when is_binary(code) do
+    Repo.get_by(Language, code: code)
+  end
+
+  @doc """
+  Gets a single language by id.
+  
+  ## Parameters
+    * `id` - The language id
+  """
+  def get_language!(id), do: Repo.get!(Language, id)
 end
