@@ -17,7 +17,7 @@ defmodule HelloWeb.PageControllerLanguageTest do
       assert html_response(conn, 200) =~ "Spanish"
     end
 
-    test "POST /change-language updates user's preferred language", %{conn: conn} do
+    test "POST /change-language updates user's preferred language", %{conn: conn, user: user} do
       # Change to French
       conn = post(conn, "/change-language", %{"language" => "French"})
       
@@ -28,6 +28,15 @@ defmodule HelloWeb.PageControllerLanguageTest do
       
       # Should show French as preferred language
       assert html_response(conn, 200) =~ "French"
+      
+      # Verify user's preferred_language field is updated
+      updated_user = Hello.Repo.get!(Hello.Accounts.User, user.id)
+      assert updated_user.preferred_language == "French"
+      
+      # Verify a new record was created in user_languages table
+      french_record = Hello.Repo.get_by(Hello.UserLanguage, user_id: user.id, language: "French", is_preferred: true)
+      assert french_record != nil
+      assert french_record.changed_at != nil
     end
 
     test "POST /create-text uses user's preferred language when not specified", %{conn: conn, user: user} do

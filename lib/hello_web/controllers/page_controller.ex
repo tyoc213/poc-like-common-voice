@@ -44,10 +44,36 @@ defmodule HelloWeb.PageController do
       nil
     end
     
+    # Get user's recent text contributions (last 5)
+    recent_texts = if user do
+      from(t in Hello.Text,
+        where: t.user_id == ^user.id,
+        order_by: [desc: t.inserted_at],
+        limit: 5
+      )
+      |> Hello.Repo.all()
+    else
+      []
+    end
+    
+    # Get user's recent voice contributions (last 5)
+    recent_voices = if user do
+      from(v in Hello.Voice,
+        where: v.user_id == ^user.id,
+        order_by: [desc: v.inserted_at],
+        limit: 5
+      )
+      |> Hello.Repo.all()
+    else
+      []
+    end
+    
     conn
     |> assign(:preferred_language, preferred_language)
     |> assign(:languages, languages)
     |> assign(:text_for_recording, text_for_recording)
+    |> assign(:recent_texts, recent_texts)
+    |> assign(:recent_voices, recent_voices)
     |> render(:dashboard)
   end
 
@@ -58,6 +84,7 @@ defmodule HelloWeb.PageController do
       {:ok, _user} ->
         conn
         |> put_flash(:info, "Language preference updated!")
+        |> put_flash(:language_updated, language)
         |> redirect(to: "/dashboard")
       {:error, _reason} ->
         conn
@@ -68,6 +95,18 @@ defmodule HelloWeb.PageController do
 
   def create_text(conn, %{"text" => text}) do
     user = conn.assigns[:current_scope].user
+    
+    # Set user's preferred language if not set
+    preferred_language = Accounts.get_user_preferred_language(user)
+    
+    if preferred_language == nil do
+      # Get first language from database
+      first_language = Accounts.list_languages() |> List.first()
+      
+      if first_language do
+        Accounts.set_user_preferred_language(user, first_language.name)
+      end
+    end
     
     attrs = %{
       text: text,

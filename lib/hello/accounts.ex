@@ -80,6 +80,19 @@ defmodule Hello.Accounts do
     %User{}
     |> User.email_changeset(attrs)
     |> Repo.insert()
+    |> case do
+      {:ok, user} ->
+        # Set first language as default for new user
+        languages = list_languages()
+        if not is_nil(user.preferred_language) || Enum.empty?(languages) do
+          {:ok, user}
+        else
+          first_language = List.first(languages)
+          set_user_preferred_language(user, first_language.name)
+        end
+      other ->
+        other
+    end
   end
 
   @doc """
@@ -94,7 +107,7 @@ defmodule Hello.Accounts do
       query = from(ul in UserLanguage, where: ul.user_id == ^user.id and ul.is_preferred == true)
       Repo.update_all(query, set: [is_preferred: false])
       
-      # Create new language preference
+      # Create new language preference record (always insert, never update)
       attrs = %{
         user_id: user.id,
         language: language,
@@ -106,10 +119,7 @@ defmodule Hello.Accounts do
         {:ok, _user_language} ->
           # Update user's preferred_language field
           user_changeset = Ecto.Changeset.change(user, %{preferred_language: language})
-          case Repo.update(user_changeset) do
-            {:ok, updated_user} -> {:ok, updated_user}
-            {:error, _changeset} -> {:error, :failed_to_update_user}
-          end
+          Repo.update(user_changeset)
         {:error, changeset} ->
           {:error, changeset}
       end

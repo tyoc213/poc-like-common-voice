@@ -7,4 +7,11 @@ defmodule HelloWeb.PageHTML do
   use HelloWeb, :html
 
   embed_templates "page_html/*"
+
+  defp get_flash(flash, key) do
+    case flash do
+      %{^key => value} -> value
+      _ -> nil
+    end
+  end
 end

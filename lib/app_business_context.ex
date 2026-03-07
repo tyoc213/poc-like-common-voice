@@ -25,8 +25,14 @@ defmodule AppBusinessContext do
     attrs_with_language = 
       case {attrs[:language], attrs[:user_id]} do
         {nil, user_id} when is_integer(user_id) ->
-          if preferred_lang = Hello.Accounts.get_user_preferred_language(Repo.get!(Hello.Accounts.User, user_id)) do
-            Map.put(attrs, :language, preferred_lang)
+          user = Repo.get(Hello.Accounts.User, user_id)
+          if user do
+            preferred_lang = Hello.Accounts.get_user_preferred_language(user)
+            if preferred_lang do
+              Map.put(attrs, :language, preferred_lang)
+            else
+              attrs
+            end
           else
             attrs
           end

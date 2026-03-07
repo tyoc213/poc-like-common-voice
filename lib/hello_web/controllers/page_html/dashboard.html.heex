@@ -3,7 +3,7 @@
     <h1 class="text-2xl font-bold">Dashboard</h1>
     <div class="bg-gray-100 px-4 py-2 rounded-lg">
       <span class="font-medium">Current Language: </span>
-      <span id="current-language" class="font-semibold text-blue-600"><%= @preferred_language || "English" %></span>
+      <span id="current-language" class="font-semibold text-blue-600"><%= @preferred_language || get_flash(@flash, :language_updated) || "English" %></span>
       <button onclick="document.getElementById('language-modal').classList.remove('hidden')" class="ml-4 bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm">Change Language</button>
     </div>
   </div>
@@ -47,7 +47,8 @@
   <div id="language-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
     <div class="bg-white p-6 rounded-lg max-w-md w-full mx-4">
       <h2 class="text-xl font-bold mb-4">Change Preferred Language</h2>
-      <form phx-submit="change-language" class="space-y-4">
+      <form action="/change-language" method="post" id="language-form" class="space-y-4">
+        <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
         <div>
           <label class="block text-sm font-medium mb-1">Select your preferred language:</label>
           <select name="language" class="w-full p-2 border rounded text-gray-800" required>
@@ -161,7 +162,45 @@
   <div class="mt-12">
     <h2 class="text-xl font-semibold mb-4">Recent Activity</h2>
     <div class="bg-gray-50 p-6 rounded-lg">
-      <p class="text-gray-600">Your recent contributions will appear here.</p>
+      <%= if @recent_texts == [] && @recent_voices == [] do %>
+        <p class="text-gray-600">Your recent contributions will appear here.</p>
+      <% else %>
+        <div class="space-y-6">
+          <%= if @recent_texts != [] do %>
+            <div>
+              <h3 class="text-lg font-medium mb-3 text-gray-800">Recent Text Contributions (<%= length(@recent_texts) %>)</h3>
+              <div class="space-y-3">
+                <%= for text <- @recent_texts do %>
+                  <div class="bg-white p-4 rounded-lg border border-gray-200">
+                    <p class="text-gray-800 text-sm"><%= text.text %></p>
+                    <div class="mt-2 text-xs text-gray-500">
+                      <span>Language: <%= text.language || "N/A" %></span>
+                      <span class="ml-4">Added: <%= Calendar.strftime(text.inserted_at, "%Y-%m-%d %H:%M") %></span>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          
+          <%= if @recent_voices != [] do %>
+            <div class="mt-6">
+              <h3 class="text-lg font-medium mb-3 text-gray-800">Recent Voice Contributions (<%= length(@recent_voices) %>)</h3>
+              <div class="space-y-3">
+                <%= for voice <- @recent_voices do %>
+                  <div class="bg-white p-4 rounded-lg border border-gray-200">
+                    <p class="text-gray-800 text-sm">Voice recording for text ID: <%= voice.text_id %></p>
+                    <div class="mt-2 text-xs text-gray-500">
+                      <span>Status: <%= voice.status %></span>
+                      <span class="ml-4">Added: <%= Calendar.strftime(voice.inserted_at, "%Y-%m-%d %H:%M") %></span>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
     </div>
   </div>
 </div>
