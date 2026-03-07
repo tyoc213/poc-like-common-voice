@@ -5,8 +5,18 @@ defmodule Hello.Storage do
     uploads_dir = get_uploads_dir()
     File.mkdir_p!(uploads_dir)
     
+    # Handle both file content and Plug.Upload structs
+    file_content = 
+      if is_binary(file_data) do
+        file_data
+      else
+        # Assume it's a Plug.Upload struct with a :path field
+        file_path = file_data.path
+        File.read!(file_path)
+      end
+    
     file_path = Path.join(uploads_dir, filename)
-    File.write!(file_path, file_data)
+    File.write!(file_path, file_content)
     
     "/uploads/#{filename}"
   end

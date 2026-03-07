@@ -41,3 +41,4 @@ npm-debug.log
 
 /mise.local.toml
 /lib/hello/priv/uploads
+/priv/uploads
